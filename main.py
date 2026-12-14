@@ -1,4 +1,3 @@
-
 import os
 import threading
 import webbrowser
@@ -46,21 +45,18 @@ def get_sort_steps():
         data = request.get_json()
         
         # 2. 提取参数（假设前端发送了数组和排序算法类型）
-        array_data = data.get('values')
         algo_type = data.get('algorithm')
-        
+        frame = data.get("frame")
+        array_data = frame.get("values") if frame else None
         if not array_data or not isinstance(array_data, list):
             return jsonify({"error": "缺少有效的 'values' 参数或格式不是列表"}), 400
 
         if not algo_type or algo_type not in sort_functions:
             return jsonify({"error": "缺少有效的 'algorithm' 参数或算法类型不支持"}), 400
 
-
-        # 4. 返回 JSON 响应
-        response = {
+        return jsonify({
             "snapshots": sort_functions[algo_type](array_data)
-        }
-        return jsonify(response), 200
+        })
 
     except Exception as e:
         # 异常捕获并返回 500 错误
