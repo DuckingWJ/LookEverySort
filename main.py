@@ -10,16 +10,18 @@ app = Flask(__name__)
 
 
 sort_functions = {
-    "insertSort": Sort.insertSort,
+    "insertSort": lambda arr: Sort.insertSort(arr, 0, len(arr) - 1),
     "selectSort": Sort.selectSort,
     "mergeSort": lambda arr: Sort.mergeSort(arr, 0, len(arr) - 1),
-    "bubbleSort": Sort.bubbleSort
+    "bubbleSort": Sort.bubbleSort,
+    "insertMergeSort": lambda arr: Sort.insertMergeSort(arr, 0, len(arr) - 1)
 }
 sort_algorithm_labels = {
     "insertSort": "插入排序",
     "selectSort": "选择排序",
     "mergeSort": "归并排序",
-    "bubbleSort": "冒泡排序"
+    "bubbleSort": "冒泡排序",
+    "insertMergeSort": "插入归并排序"
 }
 
 @app.route("/")

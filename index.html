@@ -267,7 +267,7 @@
           state.algorithm = button.dataset.algorithm;
           elements.stageAlgorithm.textContent = algorithms.find(item => item.id === state.algorithm).label;
           renderAlgorithms();
-          prepareRun();
+          prepareRun(false);
         });
       });
     }
@@ -325,10 +325,12 @@
       return count;
     }
 
-    async function prepareRun() {
+    async function prepareRun(randomize = false) {
       stopPlayback();
       const requestId = ++state.requestId;
-      state.values = makeRandomValues(normalizeCount());
+      if (randomize || state.values.length === 0) {
+        state.values = makeRandomValues(normalizeCount());
+      }
       state.cursor = 0;
       elements.guideMax.textContent = state.values.length;
       state.snapshots = [{ values: [...state.values], keyIndex: -1 }];
@@ -419,7 +421,7 @@
       state.timer = window.setInterval(stepForward, delays[Number(elements.speed.value) - 1]);
     }
 
-    document.querySelector('#shuffle-button').addEventListener('click', prepareRun);
+    document.querySelector('#shuffle-button').addEventListener('click', () => prepareRun(true));
     document.querySelector('#reset-button').addEventListener('click', () => {
       state.cursor = 0;
       stopPlayback();
@@ -427,9 +429,9 @@
       updateControls();
       setStatus('READY');
     });
-    document.querySelector('#count-down').addEventListener('click', () => { elements.count.value = normalizeCount() - 1; prepareRun(); });
-    document.querySelector('#count-up').addEventListener('click', () => { elements.count.value = normalizeCount() + 1; prepareRun(); });
-    elements.count.addEventListener('change', prepareRun);
+    document.querySelector('#count-down').addEventListener('click', () => { elements.count.value = normalizeCount() - 1; prepareRun(true); });
+    document.querySelector('#count-up').addEventListener('click', () => { elements.count.value = normalizeCount() + 1; prepareRun(true); });
+    elements.count.addEventListener('change', () => prepareRun(true));
     elements.speed.addEventListener('input', () => {
       const labels = ['很慢', '慢', '中', '快', '很快'];
       elements.speedOutput.value = labels[Number(elements.speed.value) - 1];
@@ -450,7 +452,7 @@
       state.algorithm = algorithms[0].id;
       renderAlgorithms();
       elements.stageAlgorithm.textContent = algorithms[0].label;
-      prepareRun();
+      prepareRun(true);
     }).catch(error => {
       setStatus('API OFFLINE');
       elements.stateIndicator.className = 'state-indicator error';
